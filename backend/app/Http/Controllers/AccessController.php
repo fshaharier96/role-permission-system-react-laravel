@@ -1,0 +1,4 @@
+<?php
+namespace App\Http\Controllers;
+use App\Models\{Role,Permission,User}; use Illuminate\Http\Request;
+class AccessController extends Controller { public function users(){return User::with('roles.permissions')->orderBy('name')->get();} public function roles(){return Role::with('permissions')->get();} public function permissions(){return Permission::all();} public function storeRole(Request $r){$d=$r->validate(['name'=>'required|alpha_dash|unique:roles','label'=>'required','permissions'=>'array']);$role=Role::create(['name'=>$d['name'],'label'=>$d['label']]);$role->permissions()->sync($d['permissions']??[]);return $role->load('permissions');} public function assign(Request $r,User $user){$d=$r->validate(['roles'=>'array']);$user->roles()->sync($d['roles']??[]);return $user->load('roles.permissions');} }
